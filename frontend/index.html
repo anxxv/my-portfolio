@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Портфолио — прототип</title>
+<style>
+  .about-photo {
+    width: 100%;
+    border-radius: 3%;
+  }
+
+  .tg {
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.tg:hover {
+  text-decoration: underline;
+}
+
+.tg:active {
+  color: #ff69b4;
+}
+
+.github {
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.github:hover {
+  text-decoration: underline;
+}
+
+.github:active {
+  color: #ff69b4;
+}
+
+.resume-download {
+  color: white;
+}
+
+  :root{
+    --bg-0:#04020a;
+    --bg-1:#150a2b;
+    --purple:#8b5cf6;
+    --purple-deep:#5b21b6;
+    --pink:#ec4899;
+    --white:#f4f2fb;
+    --line: rgba(180,150,255,0.35);
+    --glow-purple: 0 0 40px rgba(139,92,246,0.55);
+    --glow-pink: 0 0 40px rgba(236,72,153,0.55);
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0; padding:0; height:100%;
+    background: radial-gradient(ellipse at 50% 30%, var(--bg-1) 0%, var(--bg-0) 60%, #020103 100%);
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    color: var(--white);
+    overflow: hidden;
+  }
+  #stage{
+    position:relative; width:100%; height:100vh;
+    perspective: 1400px;
+  }
+  .stars{
+    position:absolute; inset:0;
+    background-image:
+      radial-gradient(1px 1px at 20% 30%, rgba(255,255,255,0.5), transparent),
+      radial-gradient(1px 1px at 70% 60%, rgba(255,255,255,0.4), transparent),
+      radial-gradient(1px 1px at 40% 80%, rgba(255,255,255,0.3), transparent),
+      radial-gradient(1px 1px at 85% 20%, rgba(255,255,255,0.4), transparent),
+      radial-gradient(1px 1px at 55% 45%, rgba(255,255,255,0.25), transparent),
+      radial-gradient(1px 1px at 10% 65%, rgba(255,255,255,0.3), transparent),
+      radial-gradient(1px 1px at 90% 85%, rgba(255,255,255,0.3), transparent);
+    background-size: 100% 100%;
+    opacity:0.8;
+    pointer-events:none;
+  }
+  header{
+    position:absolute; top:0; left:0; right:0;
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 22px 36px;
+    z-index:5;
+    letter-spacing: 0.08em;
+    font-size:13px;
+    color: rgba(244,242,251,0.75);
+  }
+  header .logo{
+    color: var(--white);
+    font-weight:600;
+    letter-spacing: 0.12em;
+    font-size:14px;
+  }
+  header .logo span{ color: var(--pink); }
+
+  svg.links{
+    position:absolute; inset:0; width:100%; height:100%;
+    pointer-events:none;
+  }
+  svg.links line{
+    stroke: var(--line);
+    stroke-width:1;
+  }
+  svg.links line.active{
+    stroke: var(--pink);
+    stroke-width:1.5;
+  }
+
+  .node{
+    position:absolute;
+    display:flex; flex-direction:column; align-items:center; gap:10px;
+    transform: translate(-50%,-50%);
+    cursor:pointer;
+    transition: filter .25s ease;
+  }
+  .node:hover .cube{ filter: brightness(1.25); }
+  .node .label{
+    font-size:12px;
+    letter-spacing:0.05em;
+    color: rgba(244,242,251,0.85);
+    white-space:nowrap;
+    text-shadow: 0 0 12px rgba(0,0,0,0.8);
+  }
+  .cube-wrap{
+    width: 74px; height:74px;
+    transform-style: preserve-3d;
+    animation: float 6s ease-in-out infinite;
+  }
+  .node.center .cube-wrap{ width:104px; height:104px; animation-duration: 8s; }
+
+  @keyframes float{
+    0%,100%{ transform: rotateX(-18deg) rotateY(28deg) translateY(0px); }
+    50%{ transform: rotateX(-18deg) rotateY(28deg) translateY(-10px); }
+  }
+  .cube{
+    position:absolute; inset:0;
+    transform-style: preserve-3d;
+  }
+  .face{
+    position:absolute; width:100%; height:100%;
+    border: 1px solid rgba(255,255,255,0.18);
+    background: linear-gradient(145deg, var(--fc1), var(--fc2));
+    opacity:0.92;
+  }
+  .face.front{ transform: translateZ(37px); }
+  .face.back{ transform: translateZ(-37px) rotateY(180deg); }
+  .face.right{ transform: rotateY(90deg) translateZ(37px); }
+  .face.left{ transform: rotateY(-90deg) translateZ(37px); }
+  .face.top{ transform: rotateX(90deg) translateZ(37px); filter:brightness(1.25); }
+  .face.bottom{ transform: rotateX(-90deg) translateZ(37px); filter:brightness(0.6); }
+
+  .node.center .face{ box-shadow: var(--glow-pink); }
+  .node:not(.center) .face{ box-shadow: var(--glow-purple); }
+
+  /* orbit rings around center */
+  .orbit{
+    position:absolute;
+    border: 1px solid rgba(180,150,255,0.15);
+    border-radius:50%;
+    transform: translate(-50%,-50%) rotateX(70deg);
+    pointer-events:none;
+  }
+
+  /* side panel */
+  #panel{
+    position:absolute; top:0; right:0; height:100%;
+    width: 420px; max-width: 88vw;
+    background: linear-gradient(160deg, rgba(21,10,43,0.97), rgba(4,2,10,0.98));
+    border-left: 1px solid rgba(180,150,255,0.25);
+    transform: translateX(100%);
+    transition: transform .45s cubic-bezier(.16,.84,.44,1);
+    z-index: 20;
+    padding: 42px 34px;
+    overflow-y:auto;
+  }
+  #panel.open{ transform: translateX(0); }
+  #panel h2{
+    font-size: 26px; margin:0 0 6px 0; font-weight:600;
+    background: linear-gradient(90deg, var(--white), var(--pink));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  #panel .kicker{
+    font-size:11px; letter-spacing:0.12em; color: var(--purple);
+    margin-bottom: 18px; display:block;
+  }
+  #panel p{ line-height:1.65; color: rgba(244,242,251,0.82); font-size:14.5px; }
+  #panel .item{
+    border: 1px solid rgba(180,150,255,0.2);
+    border-radius:10px; padding:14px 16px; margin-top:14px;
+    background: rgba(139,92,246,0.06);
+  }
+  #panel .item b{ display:block; margin-bottom:4px; color: var(--white); font-size:14px;}
+  #panel .item span{ font-size:12.5px; color: rgba(244,242,251,0.6); }
+  #closeBtn{
+    position:absolute; top:26px; right:28px;
+    width:34px; height:34px; border-radius:50%;
+    border:1px solid rgba(180,150,255,0.3);
+    background:transparent; color:var(--white);
+    cursor:pointer; font-size:16px;
+  }
+  #closeBtn:hover{ background: rgba(180,150,255,0.15); }
+
+  #overlay{
+    position:absolute; inset:0; background:rgba(0,0,0,0.35);
+    opacity:0; pointer-events:none; transition:opacity .4s ease; z-index:10;
+  }
+  #overlay.open{ opacity:1; pointer-events:auto; }
+
+  footer.hint{
+    position:absolute; bottom:20px; left:36px;
+    font-size:11.5px; color: rgba(244,242,251,0.4);
+    letter-spacing:0.04em;
+  }
+
+  /* custom cursor */
+  *{ cursor:none; }
+  #cursorDot{
+    position:fixed; top:0; left:0; width:8px; height:8px; border-radius:50%;
+    background: var(--pink); box-shadow: 0 0 12px 3px rgba(236,72,153,0.8);
+    pointer-events:none; z-index:999; transform: translate(-50%,-50%);
+  }
+  #cursorRing{
+    position:fixed; top:0; left:0; width:34px; height:34px; border-radius:50%;
+    border: 1px solid rgba(180,150,255,0.7);
+    pointer-events:none; z-index:998; transform: translate(-50%,-50%);
+    transition: width .18s ease, height .18s ease, border-color .18s ease, opacity .18s ease;
+  }
+  #cursorRing.hover{
+    width:56px; height:56px; border-color: var(--pink);
+    box-shadow: 0 0 24px rgba(236,72,153,0.4);
+  }
+
+  /* decorative background cubes */
+  .bg-cube{
+    position:absolute; transform-style:preserve-3d;
+    animation: float 9s ease-in-out infinite;
+    opacity:0.5; pointer-events:none;
+  }
+  .bg-cube .face{ box-shadow:none !important; opacity:0.5; }
+
+  .photo-placeholder{
+    width:100%; aspect-ratio:1/1; border-radius:14px; margin-bottom:16px;
+    background: linear-gradient(150deg, rgba(139,92,246,0.35), rgba(236,72,153,0.35));
+    border: 1px solid rgba(180,150,255,0.3);
+    display:flex; align-items:center; justify-content:center;
+    font-size:12px; color: rgba(244,242,251,0.6); letter-spacing:0.05em;
+  }
+
+  .post-card{
+    border: 1px solid rgba(180,150,255,0.2); border-radius:12px;
+    padding:16px; margin-top:14px; cursor:pointer;
+    background: rgba(139,92,246,0.06);
+    transition: border-color .2s ease, background .2s ease;
+  }
+  .post-card:hover{ border-color: var(--pink); background: rgba(236,72,153,0.08); }
+  .post-card .date{ font-size:11.5px; color: rgba(244,242,251,0.5); }
+  .post-card h3{ margin:6px 0 4px 0; font-size:16px; color:var(--white); }
+  .post-card p{ margin:0; font-size:13px; color: rgba(244,242,251,0.65); }
+
+  .back-link{
+    display:inline-block; margin-bottom:14px; font-size:12.5px;
+    color: var(--purple); text-decoration:none;
+  }
+  .back-link:hover{ color: var(--pink); }
+
+  .reactions{ display:flex; gap:10px; margin: 20px 0; }
+  .react-btn{
+    display:flex; align-items:center; gap:6px;
+    border:1px solid rgba(180,150,255,0.3); border-radius:20px;
+    padding:7px 14px; background: rgba(139,92,246,0.08);
+    color: var(--white); font-size:13.5px; cursor:pointer;
+    transition: transform .15s ease, border-color .15s ease, background .15s ease;
+  }
+  .react-btn:hover{ border-color: var(--pink); transform: translateY(-1px); }
+  .react-btn.active{ background: rgba(236,72,153,0.25); border-color: var(--pink); }
+
+  .comments{ margin-top: 26px; border-top:1px solid rgba(180,150,255,0.2); padding-top:18px; }
+  .comments h4{ font-size:14px; margin:0 0 12px 0; color: rgba(244,242,251,0.8); font-weight:600; }
+  .comment{
+    border-left: 2px solid rgba(180,150,255,0.35);
+    padding: 4px 0 4px 12px; margin-bottom:12px;
+  }
+  .comment b{ font-size:13px; color: var(--white); }
+  .comment span.time{ font-size:11px; color: rgba(244,242,251,0.45); margin-left:6px; }
+  .comment p{ margin:4px 0 0 0; font-size:13.5px; color: rgba(244,242,251,0.75); }
+
+  .comment-form input, .comment-form textarea{
+    width:100%; background: rgba(255,255,255,0.04);
+    border:1px solid rgba(180,150,255,0.25); border-radius:8px;
+    color: var(--white); font-family:inherit; font-size:13.5px;
+    padding:9px 12px; margin-bottom:10px; resize:vertical;
+  }
+  .comment-form input:focus, .comment-form textarea:focus{
+    outline:none; border-color: var(--pink);
+  }
+  .comment-form button{
+    background: linear-gradient(120deg, var(--purple), var(--pink));
+    border:none; border-radius:8px; color:white; font-size:13.5px;
+    padding:9px 18px; cursor:pointer; font-weight:600;
+  }
+  .comment-form button:hover{ filter:brightness(1.1); }
+  .no-comments{ font-size:13px; color: rgba(244,242,251,0.4); }
+
+  .views-badge{
+    font-size:11.5px; color: rgba(244,242,251,0.45);
+    display:inline-flex; align-items:center; gap:4px;
+  }
+  .post-card .meta-row{ display:flex; justify-content:space-between; align-items:center; }
+
+  .comment{ position:relative; }
+  .comment .delete-btn{
+    position:absolute; top:2px; right:0;
+    background:none; border:none; color: rgba(244,242,251,0.35);
+    font-size:12px; cursor:pointer; padding:2px 4px;
+  }
+  .comment .delete-btn:hover{ color: var(--pink); }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="stars"></div>
+  <header>
+    <div class="logo">ANNEE<span>.</span>DEV</div>
+    <div>PORTFOLIO GRAPH</div>
+  </header>
+
+  <svg class="links" id="links"></svg>
+  <div id="nodesLayer"></div>
+  <div id="bgCubesLayer"></div>
+  <footer class="hint">клик по кубу — открыть раздел · наведите, чтобы подсветить связь</footer>
+</div>
+<div id="cursorRing"></div>
+<div id="cursorDot"></div>
+
+<div id="overlay" onclick="closePanel()"></div>
+<div id="panel">
+  <button id="closeBtn" onclick="closePanel()">✕</button>
+  <span class="kicker" id="panelKicker">РАЗДЕЛ</span>
+  <h2 id="panelTitle">Заголовок</h2>
+  <div id="panelBody"><p>Контент</p></div>
+</div>
+
+<script>
+const data = {
+  center: { id:'me', label:'Я', color1:'#ec4899', color2:'#8b5cf6' },
+  nodes: [
+    { id:'about',    label:'Обо мне',    x:0.24, y:0.26, color1:'#a78bfa', color2:'#5b21b6' },
+    { id:'projects', label:'Проекты',    x:0.76, y:0.24, color1:'#a78bfa', color2:'#5b21b6' },
+    { id:'cv',       label:'Резюме',     x:0.14, y:0.55, color1:'#a78bfa', color2:'#5b21b6' },
+    { id:'skills',   label:'Навыки',     x:0.82, y:0.55, color1:'#a78bfa', color2:'#5b21b6' },
+    { id:'blog',     label:'Блог',       x:0.28, y:0.80, color1:'#a78bfa', color2:'#5b21b6' },
+    { id:'contact',  label:'Контакты',   x:0.72, y:0.82, color1:'#f472b6', color2:'#831843' },
+  ]
+};
+
+const bgCubes = Array.from({length:14}).map((_,i)=>({
+  x: Math.random(), y: Math.random(), size: 18+Math.random()*22,
+  delay: Math.random()*6, dur: 6+Math.random()*6
+}));
+
+const API_BASE_URL = 'http://127.0.0.1:8001';
+
+
+function getClientId(){
+  let id = localStorage.getItem('portfolio_client_id');
+  if(!id){
+    id = 'client-' + Math.random().toString(36).slice(2) + Date.now();
+    localStorage.setItem('portfolio_client_id', id);
+  }
+  return id;
+}
+const CLIENT_ID = getClientId();
+
+const content = {
+about: {
+  kicker: 'ОБО МНЕ',
+  title: 'Привет, я anneé',
+  body: `
+    <img src="/frontend/assets/me/5451834991248611281 (1).jpg" class="about-photo" alt="anneé">
+
+    <p>Python Backend-разработчик | Tutor</p>
+
+    <p style="opacity:0.6;font-size:13px">
+     Я backend-разработчик и преподаватель Python
+<br>
+Люблю разбираться в том, как всё работает внутри:
+от API и баз данных до AI-интеграций и архитектуры проектов.
+<br>
+Не люблю делать «просто чтобы работало».
+Мне интересно экспериментировать, пробовать необычные
+подходы и превращать идеи в реальные проекты.
+<br>
+Этот сайт - один из таких экспериментов.
+И он всё ещё развивается!
+    </p>
+  `
+},
+  projects: {
+    kicker: 'ПРОЕКТЫ', title: 'Проекты',
+    body: `
+      <div class="item"><a href="https://github.com/anxxv/Post-Generator"><b>Генератор постов</b></a><span>AI-инструмент для соцсетей</span></div>
+      <div class="item"><b>VirtualPainter</b><span>Рисование жестами руки</span></div>
+      <div class="item"><b>...</b><span>ещё будет добавлено</span></div>
+    `
+  },
+  cv: {
+    kicker: 'РЕЗЮМЕ', title: 'Резюме',
+    body: `<p> Backend-разработчик: топ-300 в Yandex Algorithm Training, автор REST API на Flask с интеграцией внешних AI-сервисов и кросс-платформенного приложения на 4 стека (Python, iOS/Swift, Android/Kotlin, Flet). Английский — B2. Опыт преподавания Python-разработки студентам разных возрастов. </p>
+    <a href="/frontend/cv/CV.pdf" download class="resume-download"> СКАЧАТЬ PDF </a>`
+  },
+  skills: {
+    kicker: 'НАВЫКИ', title: 'Навыки',
+    body: `
+      <div class="item"><b>Python</b><span>Backend, автоматизация Flask, REST API, MySQL, NumPy, asynco</span></div>
+      <div class="item"><b>Инструменты и платформы</b><span>Git/GitHub, Node.js, Windows/Linux/macOS, pytest, Docker</span></div>
+      <div class="item"><b>Прикладные библиотеки</b><span>OpenCV, MediaPipe, Flet</span></div>
+    `
+  },
+  blog: {
+    kicker: 'БЛОГ', title: 'Блог',
+    body: `<p>Здесь будут посты (от разрабов и от меня) про разработку, обучение и заметки по проектам.</p>`
+  },
+  contact: {
+    kicker: 'КОНТАКТЫ', title: 'Связаться',
+    body: `<p><a href="https://t.me/hamovban" class="tg"><b>Telegram</b></a> / <a href="https://github.com/anxxv" class="github"><b>GitHub<b></a> / mishthay1103@bk.ru</p>`
+  }
+};
+
+const nodesLayer = document.getElementById('nodesLayer');
+const linksSvg = document.getElementById('links');
+const stage = document.getElementById('stage');
+
+function px(node){
+  return { x: node.x * window.innerWidth, y: node.y * window.innerHeight };
+}
+
+function buildCubeFaces(c1, c2){
+  const faces = ['front','back','right','left','top','bottom'];
+  return faces.map(f=>`<div class="face ${f}" style="--fc1:${c1};--fc2:${c2}"></div>`).join('');
+}
+
+function renderBgCubes(){
+  const layer = document.getElementById('bgCubesLayer');
+  layer.innerHTML = '';
+  bgCubes.forEach(c=>{
+    const el = document.createElement('div');
+    el.className = 'bg-cube';
+    el.style.left = (c.x*window.innerWidth)+'px';
+    el.style.top = (c.y*window.innerHeight)+'px';
+    el.style.width = c.size+'px';
+    el.style.height = c.size+'px';
+    el.style.animationDelay = c.delay+'s';
+    el.style.animationDuration = c.dur+'s';
+    const half = c.size/2;
+    el.innerHTML = `<div class="cube" style="width:${c.size}px;height:${c.size}px">
+      ${['front','back','right','left','top','bottom'].map(f=>{
+        let t = '';
+        if(f==='front') t=`translateZ(${half}px)`;
+        if(f==='back') t=`translateZ(-${half}px) rotateY(180deg)`;
+        if(f==='right') t=`rotateY(90deg) translateZ(${half}px)`;
+        if(f==='left') t=`rotateY(-90deg) translateZ(${half}px)`;
+        if(f==='top') t=`rotateX(90deg) translateZ(${half}px)`;
+        if(f==='bottom') t=`rotateX(-90deg) translateZ(${half}px)`;
+        return `<div class="face" style="--fc1:#6d28d9;--fc2:#1e0a3c;transform:${t}"></div>`;
+      }).join('')}
+    </div>`;
+    layer.appendChild(el);
+  });
+}
+
+function render(){
+  nodesLayer.innerHTML = '';
+  linksSvg.innerHTML = '';
+  renderBgCubes();
+  const cx = window.innerWidth/2, cy = window.innerHeight/2;
+
+  // орбит рингс
+  [140,220,300].forEach(r=>{
+    const ring = document.createElement('div');
+    ring.className='orbit';
+    ring.style.width = r*2+'px';
+    ring.style.height = r*2+'px';
+    ring.style.left = cx+'px';
+    ring.style.top = cy+'px';
+    stage.appendChild(ring);
+  });
+
+  const centerEl = document.createElement('div');
+  centerEl.className = 'node center';
+  centerEl.style.left = cx+'px';
+  centerEl.style.top = cy+'px';
+  centerEl.innerHTML = `
+    <div class="cube-wrap"><div class="cube">${buildCubeFaces(data.center.color1, data.center.color2)}</div></div>
+    <div class="label">${data.center.label}</div>`;
+  nodesLayer.appendChild(centerEl);
+
+  data.nodes.forEach(n=>{
+    const {x,y} = px(n);
+    const line = document.createElementNS('http://www.w3.org/2000/svg','line');
+    line.setAttribute('x1', cx); line.setAttribute('y1', cy);
+    line.setAttribute('x2', x); line.setAttribute('y2', y);
+    line.dataset.id = n.id;
+    linksSvg.appendChild(line);
+
+    const el = document.createElement('div');
+    el.className = 'node';
+    el.style.left = x+'px';
+    el.style.top = y+'px';
+    el.innerHTML = `
+      <div class="cube-wrap"><div class="cube">${buildCubeFaces(n.color1, n.color2)}</div></div>
+      <div class="label">${n.label}</div>`;
+    el.addEventListener('mouseenter', ()=> line.classList.add('active'));
+    el.addEventListener('mouseleave', ()=> line.classList.remove('active'));
+    el.addEventListener('click', ()=> openPanel(n.id));
+    nodesLayer.appendChild(el);
+  });
+}
+
+function openPanel(id){
+  if(id === 'blog'){ renderBlogList(); return; }
+  const c = content[id];
+  if(!c) return;
+  document.getElementById('panelKicker').textContent = c.kicker;
+  document.getElementById('panelTitle').textContent = c.title;
+  document.getElementById('panelBody').innerHTML = c.body;
+  document.getElementById('panel').classList.add('open');
+  document.getElementById('overlay').classList.add('open');
+}
+
+async function renderBlogList(){
+  document.getElementById('panelKicker').textContent = 'БЛОГ';
+  document.getElementById('panelTitle').textContent = 'Блог';
+  const body = document.getElementById('panelBody');
+  body.innerHTML = `<p style="opacity:0.5">Загрузка...</p>`;
+  document.getElementById('panel').classList.add('open');
+  document.getElementById('overlay').classList.add('open');
+
+  try{
+    const res = await fetch(`${API_BASE_URL}/posts`);
+    if(!res.ok) throw new Error('Не удалось загрузить посты');
+    const posts = await res.json();
+    body.innerHTML = posts.map(p => `
+      <div class="post-card" onclick="renderBlogPost('${p.id}')">
+        <div class="meta-row">
+          <div class="date">${new Date(p.created_at).toLocaleDateString('ru-RU', {day:'numeric', month:'long', year:'numeric'})}</div>
+          <span class="views-badge">👁 ${p.views}</span>
+        </div>
+        <h3>${p.title}</h3>
+        <p>${p.excerpt}</p>
+      </div>
+    `).join('') || `<p style="opacity:0.5">Постов пока нет.</p>`;
+  } catch(err){
+    body.innerHTML = `<p style="color:#f472b6">Не получилось загрузить блог. Проверь, что бэкенд запущен на ${API_BASE_URL}.</p>`;
+  }
+}
+
+async function renderBlogPost(id){
+  document.getElementById('panelKicker').textContent = 'БЛОГ';
+  const body = document.getElementById('panelBody');
+  body.innerHTML = `<p style="opacity:0.5">Загрузка...</p>`;
+
+  const reactionTypes = [
+    { key:'like', icon:'👍' },
+    { key:'fire', icon:'🔥' },
+    { key:'heart', icon:'❤️' }
+  ];
+
+  try{
+    const [postRes, reactRes] = await Promise.all([
+      fetch(`${API_BASE_URL}/posts/${id}?client_id=${CLIENT_ID}`),
+      fetch(`${API_BASE_URL}/posts/${id}/reactions?client_id=${CLIENT_ID}`)
+    ]);
+    if(!postRes.ok) throw new Error('Пост не найден');
+    const post = await postRes.json();
+    const reactions = reactRes.ok ? await reactRes.json() : { counts:{like:0,fire:0,heart:0}, my_reactions:[] };
+
+    document.getElementById('panelTitle').textContent = post.title;
+
+    body.innerHTML = `
+      <a class="back-link" href="javascript:void(0)" onclick="renderBlogList()">← ко всем постам</a>
+      <div class="meta-row">
+        <div class="date">${new Date(post.created_at).toLocaleDateString('ru-RU', {day:'numeric', month:'long', year:'numeric'})}</div>
+        <span class="views-badge">👁 ${post.views}</span>
+      </div>
+      ${post.content_html}
+      <div class="reactions">
+        ${reactionTypes.map(r => `
+          <div class="react-btn ${reactions.my_reactions.includes(r.key) ? 'active' : ''}" onclick="toggleReaction('${post.id}','${r.key}')">
+            <span>${r.icon}</span><span id="count-${post.id}-${r.key}">${reactions.counts[r.key] ?? 0}</span>
+          </div>
+        `).join('')}
+      </div>
+      <div class="comments">
+        <h4>Комментарии (<span id="comment-count-${post.id}">${post.comments.length}</span>)</h4>
+        <div id="comments-list-${post.id}">
+          ${post.comments.length ? post.comments.map(c => `
+            <div class="comment">
+              ${c.is_mine ? `<button class="delete-btn" onclick="deleteComment('${post.id}', ${c.id})" title="Удалить">✕</button>` : ''}
+              <b>${c.name}</b><span class="time">${new Date(c.created_at).toLocaleString('ru-RU')}</span><p>${c.text}</p>
+            </div>
+          `).join('') : '<div class="no-comments">Пока нет комментариев — будь первым.</div>'}
+        </div>
+        <div class="comment-form" style="margin-top:16px">
+          <input type="text" id="comment-name-${post.id}" placeholder="Твоё имя" />
+          <textarea id="comment-text-${post.id}" rows="3" placeholder="Что думаешь?"></textarea>
+          <button onclick="addComment('${post.id}')">Отправить</button>
+        </div>
+      </div>
+    `;
+  } catch(err){
+    body.innerHTML = `<a class="back-link" href="javascript:void(0)" onclick="renderBlogList()">← ко всем постам</a>
+      <p style="color:#f472b6">Не получилось загрузить пост. Проверь, что бэкенд запущен на ${API_BASE_URL}.</p>`;
+  }
+}
+
+async function toggleReaction(postId, key){
+  try{
+    await fetch(`${API_BASE_URL}/posts/${postId}/reactions`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ client_id: CLIENT_ID, type: key })
+    });
+    renderBlogPost(postId);
+  } catch(err){
+    alert('Не удалось отправить реакцию — проверь, что бэкенд запущен.');
+  }
+}
+
+async function addComment(postId){
+  const nameEl = document.getElementById(`comment-name-${postId}`);
+  const textEl = document.getElementById(`comment-text-${postId}`);
+  const name = nameEl.value.trim() || 'Гость';
+  const text = textEl.value.trim();
+  if(!text) return;
+
+  try{
+    const res = await fetch(`${API_BASE_URL}/posts/${postId}/comments`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, text, client_id: CLIENT_ID })
+    });
+    if(!res.ok) throw new Error('Не удалось отправить комментарий');
+    renderBlogPost(postId);
+  } catch(err){
+    alert('Не удалось отправить комментарий — проверь, что бэкенд запущен.');
+  }
+}
+
+async function deleteComment(postId, commentId){
+  if(!confirm('Удалить комментарий?')) return;
+  try{
+    const res = await fetch(`${API_BASE_URL}/posts/${postId}/comments/${commentId}?client_id=${CLIENT_ID}`, {
+      method: 'DELETE'
+    });
+    if(!res.ok && res.status !== 204) throw new Error('Не удалось удалить комментарий');
+    renderBlogPost(postId);
+  } catch(err){
+    alert('Не удалось удалить комментарий.');
+  }
+}
+function closePanel(){
+  document.getElementById('panel').classList.remove('open');
+  document.getElementById('overlay').classList.remove('open');
+}
+
+window.addEventListener('resize', render);
+render();
+
+// кастм cursor
+const dot = document.getElementById('cursorDot');
+const ring = document.getElementById('cursorRing');
+let ringX=0, ringY=0, mouseX=0, mouseY=0;
+window.addEventListener('mousemove', e=>{
+  mouseX = e.clientX; mouseY = e.clientY;
+  dot.style.left = mouseX+'px'; dot.style.top = mouseY+'px';
+});
+function animateRing(){
+  ringX += (mouseX-ringX)*0.18;
+  ringY += (mouseY-ringY)*0.18;
+  ring.style.left = ringX+'px'; ring.style.top = ringY+'px';
+  requestAnimationFrame(animateRing);
+}
+animateRing();
+document.addEventListener('mouseover', e=>{
+  if(e.target.closest('.node')) ring.classList.add('hover');
+});
+document.addEventListener('mouseout', e=>{
+  if(e.target.closest('.node')) ring.classList.remove('hover');
+});
+</script>
+</body>
+</html>
